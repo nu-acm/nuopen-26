@@ -7,11 +7,12 @@ const navLinkClass = 'admin-nav-link';
 
 /** Header shared by /admin and /checkin: navigation, refresh, sign out. */
 export function AdminHeader({
+  isAdmin,
   onSignOut,
   onRefresh,
   isRefreshing,
   refreshCooldownSeconds = 0,
-}: AdminHeaderControls & { onSignOut: () => void }) {
+}: AdminHeaderControls & { isAdmin: boolean; onSignOut: () => void }) {
   return (
     <header className="admin-header">
       <div className="admin-header-inner">
@@ -19,17 +20,24 @@ export function AdminHeader({
           <span className="site-brand-wordmark">NU Open</span>
           <span className="site-brand-edition">VII</span>
         </Link>
-        <nav className="admin-nav" aria-label="Admin navigation">
-          <Link to="/dashboard" className={navLinkClass}>
-            Dashboard
-          </Link>
-          <Link
-            to="/admin"
-            className={navLinkClass}
-            activeProps={{ className: 'admin-nav-active', 'aria-current': 'page' }}
-          >
-            Report
-          </Link>
+        <nav
+          className="admin-nav"
+          aria-label={isAdmin ? 'Admin navigation' : 'Check-in navigation'}
+        >
+          {isAdmin && (
+            <>
+              <Link to="/dashboard" className={navLinkClass}>
+                Dashboard
+              </Link>
+              <Link
+                to="/admin"
+                className={navLinkClass}
+                activeProps={{ className: 'admin-nav-active', 'aria-current': 'page' }}
+              >
+                Report
+              </Link>
+            </>
+          )}
           <Link
             to="/checkin"
             className={navLinkClass}

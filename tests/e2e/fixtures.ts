@@ -11,6 +11,7 @@ interface App {
   failMail: boolean;
   expectedHttpErrors: Set<number>;
   setDeadline: (deadline: string) => Promise<void>;
+  setCheckinEmails: (emails: string) => Promise<void>;
   observe: (page: Page) => void;
 }
 
@@ -71,6 +72,7 @@ export const test = base.extend<{ app: App }>({
         GAS_URL: `http://127.0.0.1:${address.port}/exec`,
         GAS_SECRET: 'test-only-webhook-secret',
         ADMIN_EMAILS: 'admin@example.test',
+        CHECKIN_EMAILS: 'checkin@example.test',
         // Keep registration open for the test run and within the browser's timer range.
         REGISTRATION_DEADLINE: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
       },
@@ -115,6 +117,11 @@ export const test = base.extend<{ app: App }>({
         },
         async setDeadline(deadline) {
           config.vars.REGISTRATION_DEADLINE = deadline;
+          await server?.update({ root, workers: [{ config }] });
+          db = (await worker.getEnv()).DB;
+        },
+        async setCheckinEmails(emails) {
+          config.vars.CHECKIN_EMAILS = emails;
           await server?.update({ root, workers: [{ config }] });
           db = (await worker.getEnv()).DB;
         },
@@ -164,7 +171,7 @@ export async function login(page: Page, codes: Map<string, string>, email: strin
   if (!otp) throw new Error('The mail stub did not receive an OTP');
   await page.getByRole('textbox', { name: 'Enter the code' }).fill(otp);
   await page.getByRole('button', { name: 'Verify', exact: true }).click();
-  await expect(page).toHaveURL(/\/(onboarding|dashboard|admin)$/);
+  await expect(page).toHaveURL(/\/(onboarding|dashboard|admin|checkin)$/);
 }
 
 export async function fillOnboarding(page: Page, name: string) {

@@ -14,15 +14,17 @@ import { isRegistrationOpen } from '@/lib/registration.server';
 import { Notice } from '@/components/ui/notice';
 import { getParticipant } from '@/lib/onboarding.server';
 import { safeInviteRedirect, validateRedirectSearch } from '@/lib/redirect';
+import { sessionIsAdmin } from '@/lib/admin.server';
+import { sessionIsCheckinStaff } from '@/lib/checkin-access.server';
 
 /**
- * Where a signed-in visitor belongs: onboarding until they have a profile,
- * the dashboard afterwards. Used both to bounce people away from /login and
- * to route them after a successful verification.
+ * Send check-in staff to their workspace and participants to onboarding or their dashboard.
+ * Used for both existing sessions and newly verified sign-ins.
  */
 const getPostLoginDestination = createServerFn({ method: 'GET' }).handler(async () => {
   const session = await getSession(getRequest());
   if (!session?.user) return null;
+  if (sessionIsCheckinStaff(session) && !sessionIsAdmin(session)) return '/checkin';
   const profile = await getParticipant(session.user.id);
   return profile ? '/dashboard' : '/onboarding';
 });
@@ -38,6 +40,7 @@ export const Route = createFileRoute('/login')({
   validateSearch: validateRedirectSearch,
   beforeLoad: async ({ search }) => {
     const destination = await getPostLoginDestination();
+    if (destination === '/checkin') throw redirect({ to: destination });
     if (destination === '/onboarding') throw redirect({ to: '/onboarding', search });
     // Re-checked here as well as in validateSearch: this is where we navigate.
     if (destination) throw redirect({ to: safeInviteRedirect(search.redirect) ?? destination });
@@ -54,7 +57,8 @@ function LoginPage() {
 
   const handleVerified = async () => {
     const destination = (await getPostLoginDestination()) ?? '/onboarding';
-    if (destination === '/onboarding') await navigate({ to: '/onboarding', search });
+    if (destination === '/checkin') await navigate({ to: destination });
+    else if (destination === '/onboarding') await navigate({ to: '/onboarding', search });
     else await navigate({ to: safeInviteRedirect(search.redirect) ?? destination });
   };
 

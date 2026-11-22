@@ -27,7 +27,7 @@
   // A deploy fails while any of these is not set on the Worker. Local dev only warns, and loads only
   // these names and the vars above from .dev.vars. Add Google credentials here to enable Google login.
   "secrets": {
-    "required": ["BETTER_AUTH_SECRET", "GAS_URL", "GAS_SECRET", "ADMIN_EMAILS"],
+    "required": ["BETTER_AUTH_SECRET", "GAS_URL", "GAS_SECRET", "ADMIN_EMAILS", "CHECKIN_EMAILS"],
   },
   "observability": {
     "enabled": true,

@@ -30,3 +30,4 @@ GOOGLE_CLIENT_SECRET=
 
 # Comma-separated emails allowed into /admin and /checkin.
 ADMIN_EMAILS=
+CHECKIN_EMAILS=

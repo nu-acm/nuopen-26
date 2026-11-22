@@ -12,13 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as ProtectedRouteImport } from './routes/_protected'
+import { Route as CheckinRouteImport } from './routes/checkin'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AdminAdminRouteImport } from './routes/_admin/admin'
-import { Route as AdminCheckinRouteImport } from './routes/_admin/checkin'
 import { Route as ProtectedDashboardRouteImport } from './routes/_protected/dashboard'
 import { Route as ApiCvRouteImport } from './routes/api/cv'
 import { Route as ApiReportRouteImport } from './routes/api/report'
@@ -36,6 +36,11 @@ const AdminRoute = AdminRouteImport.update({
 } as any)
 const ProtectedRoute = ProtectedRouteImport.update({
   id: '/_protected',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CheckinRoute = CheckinRouteImport.update({
+  id: '/checkin',
+  path: '/checkin',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -68,11 +73,6 @@ const AdminAdminRoute = AdminAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AdminRoute,
 } as any)
-const AdminCheckinRoute = AdminCheckinRouteImport.update({
-  id: '/checkin',
-  path: '/checkin',
-  getParentRoute: () => AdminRoute,
-} as any)
 const ProtectedDashboardRoute = ProtectedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -101,13 +101,13 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/checkin': typeof CheckinRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AdminAdminRoute
-  '/checkin': typeof AdminCheckinRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/api/cv': typeof ApiCvRoute
   '/api/report': typeof ApiReportRoute
@@ -116,13 +116,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/checkin': typeof CheckinRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/admin': typeof AdminAdminRoute
-  '/checkin': typeof AdminCheckinRoute
   '/dashboard': typeof ProtectedDashboardRoute
   '/api/cv': typeof ApiCvRoute
   '/api/report': typeof ApiReportRoute
@@ -134,13 +134,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_admin': typeof AdminRouteWithChildren
   '/_protected': typeof ProtectedRouteWithChildren
+  '/checkin': typeof CheckinRoute
   '/faq': typeof FaqRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
   '/privacy': typeof PrivacyRoute
   '/terms': typeof TermsRoute
   '/_admin/admin': typeof AdminAdminRoute
-  '/_admin/checkin': typeof AdminCheckinRoute
   '/_protected/dashboard': typeof ProtectedDashboardRoute
   '/api/cv': typeof ApiCvRoute
   '/api/report': typeof ApiReportRoute
@@ -151,13 +151,13 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/checkin'
     | '/faq'
     | '/login'
     | '/onboarding'
     | '/privacy'
     | '/terms'
     | '/admin'
-    | '/checkin'
     | '/dashboard'
     | '/api/cv'
     | '/api/report'
@@ -166,13 +166,13 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/checkin'
     | '/faq'
     | '/login'
     | '/onboarding'
     | '/privacy'
     | '/terms'
     | '/admin'
-    | '/checkin'
     | '/dashboard'
     | '/api/cv'
     | '/api/report'
@@ -183,13 +183,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_admin'
     | '/_protected'
+    | '/checkin'
     | '/faq'
     | '/login'
     | '/onboarding'
     | '/privacy'
     | '/terms'
     | '/_admin/admin'
-    | '/_admin/checkin'
     | '/_protected/dashboard'
     | '/api/cv'
     | '/api/report'
@@ -201,6 +201,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
   ProtectedRoute: typeof ProtectedRouteWithChildren
+  CheckinRoute: typeof CheckinRoute
   FaqRoute: typeof FaqRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
@@ -233,6 +234,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof ProtectedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/checkin': {
+      id: '/checkin'
+      path: '/checkin'
+      fullPath: '/checkin'
+      preLoaderRoute: typeof CheckinRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -277,13 +285,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminAdminRouteImport
       parentRoute: typeof AdminRoute
     }
-    '/_admin/checkin': {
-      id: '/_admin/checkin'
-      path: '/checkin'
-      fullPath: '/checkin'
-      preLoaderRoute: typeof AdminCheckinRouteImport
-      parentRoute: typeof AdminRoute
-    }
     '/_protected/dashboard': {
       id: '/_protected/dashboard'
       path: '/dashboard'
@@ -324,12 +325,10 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAdminRoute: typeof AdminAdminRoute
-  AdminCheckinRoute: typeof AdminCheckinRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAdminRoute: AdminAdminRoute,
-  AdminCheckinRoute: AdminCheckinRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
@@ -350,6 +349,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
   ProtectedRoute: ProtectedRouteWithChildren,
+  CheckinRoute: CheckinRoute,
   FaqRoute: FaqRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
